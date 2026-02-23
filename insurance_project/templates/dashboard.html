@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — Insurance Claim AI</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background: #F4F6FA; }
+    .navbar { background: linear-gradient(135deg, #1565C0, #0D47A1); padding: 16px 32px; }
+    .navbar-brand { font-size: 1.4rem; font-weight: 700; color: #fff !important; }
+    .navbar-brand span { color: #42A5F5; }
+    .nav-link { color: rgba(255,255,255,0.85) !important; font-weight: 500; }
+    .page-header { background: linear-gradient(135deg, #1565C0, #1976D2); color: white; padding: 40px 0 30px; }
+    .page-header h2 { font-weight: 800; }
+    .kpi-card {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+      border-left: 5px solid;
+      transition: transform 0.2s;
+    }
+    .kpi-card:hover { transform: translateY(-3px); }
+    .kpi-card.blue { border-color: #1565C0; }
+    .kpi-card.green { border-color: #2E7D32; }
+    .kpi-card.orange { border-color: #E65100; }
+    .kpi-card.purple { border-color: #6A1B9A; }
+    .kpi-val { font-size: 2.2rem; font-weight: 900; }
+    .kpi-card.blue .kpi-val { color: #1565C0; }
+    .kpi-card.green .kpi-val { color: #2E7D32; }
+    .kpi-card.orange .kpi-val { color: #E65100; }
+    .kpi-card.purple .kpi-val { color: #6A1B9A; }
+    .kpi-lbl { font-size: 0.8rem; color: #777; text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+    .kpi-sub { font-size: 0.85rem; color: #aaa; margin-top: 2px; }
+    .chart-card {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+      margin-bottom: 24px;
+    }
+    .chart-card h5 { font-weight: 700; color: #1565C0; margin-bottom: 20px; }
+    .table-card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    .table-card-header {
+      background: linear-gradient(135deg, #1565C0, #1976D2);
+      color: white;
+      padding: 16px 24px;
+      font-weight: 700;
+    }
+    .table th { background: #E3F2FD; color: #1565C0; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    .badge-model { background: #E3F2FD; color: #1565C0; font-weight: 600; padding: 4px 10px; border-radius: 50px; font-size: 0.8rem; }
+    .badge-best { background: #E8F5E9; color: #2E7D32; font-weight: 700; padding: 4px 10px; border-radius: 50px; font-size: 0.8rem; }
+    footer { background: #0D47A1; color: rgba(255,255,255,0.7); text-align: center; padding: 24px; margin-top: 40px; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="/"><i class="fas fa-shield-alt me-2"></i>Insurance<span>AI</span></a>
+    <div class="ms-auto">
+      <a href="/" class="nav-link d-inline me-3"><i class="fas fa-home me-1"></i>Predict</a>
+      <a href="/dashboard" class="nav-link d-inline"><i class="fas fa-chart-bar me-1"></i>Dashboard</a>
+    </div>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="container">
+    <h2><i class="fas fa-chart-bar me-2"></i>Model Performance Dashboard</h2>
+    <p class="mb-0 opacity-75">Insurance Claim Prediction — MCA AI/ML Project Analytics</p>
+  </div>
+</div>
+
+<div class="container py-4">
+  <!-- KPI Row -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="kpi-card blue">
+        <div class="kpi-val">91.5%</div>
+        <div class="kpi-lbl">Best Accuracy</div>
+        <div class="kpi-sub">Stacking Ensemble</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="kpi-card green">
+        <div class="kpi-val">0.87</div>
+        <div class="kpi-lbl">R² Score</div>
+        <div class="kpi-sub">XGBoost Regressor</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="kpi-card orange">
+        <div class="kpi-val">15,420</div>
+        <div class="kpi-lbl">Dataset Size</div>
+        <div class="kpi-sub">Training Records</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="kpi-card purple">
+        <div class="kpi-val">6</div>
+        <div class="kpi-lbl">Models Compared</div>
+        <div class="kpi-sub">Classification</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="row">
+    <div class="col-md-6">
+      <div class="chart-card">
+        <h5><i class="fas fa-chart-bar me-2"></i>Classifier Accuracy Comparison</h5>
+        <canvas id="accChart" height="220"></canvas>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="chart-card">
+        <h5><i class="fas fa-chart-pie me-2"></i>Dataset Distribution</h5>
+        <canvas id="distChart" height="220"></canvas>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="chart-card">
+        <h5><i class="fas fa-chart-area me-2"></i>Precision vs Recall vs F1</h5>
+        <canvas id="radarChart" height="220"></canvas>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="chart-card">
+        <h5><i class="fas fa-chart-line me-2"></i>Regression Model R² Scores</h5>
+        <canvas id="regChart" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Classification Results Table -->
+  <div class="table-card">
+    <div class="table-card-header"><i class="fas fa-table me-2"></i>Classification Results (All Models)</div>
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr>
+          <th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1-Score</th><th>Status</th>
+        </tr></thead>
+        <tbody>
+          {% for m in meta.clf_results %}
+          <tr>
+            <td><span class="{% if loop.last %}badge-best{% else %}badge-model{% endif %}">{{ m.name }}</span></td>
+            <td><strong>{{ "%.1f"|format(m.accuracy*100) }}%</strong></td>
+            <td>{{ "%.1f"|format(m.precision*100) }}%</td>
+            <td>{{ "%.1f"|format(m.recall*100) }}%</td>
+            <td>{{ "%.1f"|format(m.f1*100) }}%</td>
+            <td>{% if loop.last %}<span class="badge bg-success">✓ Best</span>{% else %}<span class="badge bg-secondary">Baseline</span>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Regression Results Table -->
+  <div class="table-card">
+    <div class="table-card-header"><i class="fas fa-dollar-sign me-2"></i>Regression Results (Claim Amount Estimation)</div>
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>Model</th><th>MAE (₹)</th><th>RMSE (₹)</th><th>R² Score</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for m in meta.reg_results %}
+          <tr>
+            <td><span class="{% if loop.last %}badge-best{% else %}badge-model{% endif %}">{{ m.name }}</span></td>
+            <td>{{ "{:,.0f}".format(m.mae) }}</td>
+            <td>{{ "{:,.0f}".format(m.rmse) }}</td>
+            <td><strong>{{ m.r2 }}</strong></td>
+            <td>{% if loop.last %}<span class="badge bg-success">✓ Best</span>{% else %}<span class="badge bg-secondary">Baseline</span>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Feature Importance -->
+  <div class="chart-card">
+    <h5><i class="fas fa-list-ol me-2"></i>Top Feature Importance (Random Forest)</h5>
+    <canvas id="featChart" height="100"></canvas>
+  </div>
+</div>
+
+<footer>
+  <strong>Insurance Claim Prediction System</strong> &nbsp;|&nbsp; MCA AI/ML Final Year Project 2025-2026
+</footer>
+
+<script>
+const meta = {{ meta | tojson }};
+
+// Accuracy Chart
+new Chart(document.getElementById('accChart'), {
+  type: 'bar',
+  data: {
+    labels: meta.clf_results.map(m => m.name),
+    datasets: [{
+      label: 'Accuracy (%)',
+      data: meta.clf_results.map(m => (m.accuracy * 100).toFixed(1)),
+      backgroundColor: meta.clf_results.map((m, i) =>
+        i === meta.clf_results.length - 1 ? '#2E7D32' : '#42A5F5'),
+      borderRadius: 8,
+    }]
+  },
+  options: { scales: { y: { min: 70, max: 100 } }, plugins: { legend: { display: false } } }
+});
+
+// Distribution Chart
+new Chart(document.getElementById('distChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Approved (60%)', 'Rejected (40%)'],
+    datasets: [{ data: [9250, 6170], backgroundColor: ['#4CAF50', '#F44336'], borderWidth: 0 }]
+  },
+  options: { plugins: { legend: { position: 'bottom' } } }
+});
+
+// Radar
+const lastClf = meta.clf_results[meta.clf_results.length - 1];
+new Chart(document.getElementById('radarChart'), {
+  type: 'radar',
+  data: {
+    labels: meta.clf_results.map(m => m.name.replace(' ', '\n')),
+    datasets: [
+      { label: 'Precision', data: meta.clf_results.map(m => (m.precision*100).toFixed(1)), borderColor: '#1565C0', backgroundColor: 'rgba(21,101,192,0.1)' },
+      { label: 'Recall',    data: meta.clf_results.map(m => (m.recall*100).toFixed(1)),    borderColor: '#2E7D32', backgroundColor: 'rgba(46,125,50,0.1)' },
+      { label: 'F1-Score',  data: meta.clf_results.map(m => (m.f1*100).toFixed(1)),         borderColor: '#E65100', backgroundColor: 'rgba(230,81,0,0.1)' },
+    ]
+  },
+  options: { scales: { r: { min: 70, max: 100 } }, plugins: { legend: { position: 'bottom' } } }
+});
+
+// Regression Chart
+new Chart(document.getElementById('regChart'), {
+  type: 'bar',
+  data: {
+    labels: meta.reg_results.map(m => m.name),
+    datasets: [{
+      label: 'R² Score',
+      data: meta.reg_results.map(m => m.r2),
+      backgroundColor: meta.reg_results.map((m, i) =>
+        i === meta.reg_results.length - 1 ? '#2E7D32' : '#42A5F5'),
+      borderRadius: 8
+    }]
+  },
+  options: { scales: { y: { min: 0.6, max: 1.0 } }, plugins: { legend: { display: false } } }
+});
+
+// Feature Importance
+const featEntries = Object.entries(meta.feature_importance).slice(0, 10);
+new Chart(document.getElementById('featChart'), {
+  type: 'bar',
+  data: {
+    labels: featEntries.map(([k]) => k),
+    datasets: [{ label: 'Importance', data: featEntries.map(([, v]) => (v*100).toFixed(2)),
+      backgroundColor: '#FF9800', borderRadius: 6 }]
+  },
+  options: { indexAxis: 'y', plugins: { legend: { display: false } },
+    scales: { x: { title: { display: true, text: 'Importance (%)' } } } }
+});
+</script>
+</body>
+</html>

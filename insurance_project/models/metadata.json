@@ -1,0 +1,181 @@
+{
+  "feature_names": [
+    "age",
+    "premium_amount",
+    "policy_tenure",
+    "sum_insured",
+    "incident_month",
+    "claim_amount",
+    "past_claims",
+    "claim_ratio",
+    "policy_age_ratio",
+    "high_risk_flag",
+    "premium_per_year",
+    "insured_per_premium",
+    "gender_Male",
+    "gender_Other",
+    "policy_type_Health",
+    "policy_type_Life",
+    "policy_type_Property",
+    "incident_type_Fire",
+    "incident_type_Medical",
+    "incident_type_Theft",
+    "incident_severity_Minor",
+    "incident_severity_Total Loss"
+  ],
+  "clf_results": [
+    {
+      "name": "Logistic Regression",
+      "accuracy": 0.9452,
+      "precision": 0.9996,
+      "recall": 0.9419,
+      "f1": 0.9699,
+      "confusion_matrix": [
+        [
+          190,
+          1
+        ],
+        [
+          168,
+          2725
+        ]
+      ]
+    },
+    {
+      "name": "Decision Tree",
+      "accuracy": 0.9598,
+      "precision": 0.9929,
+      "recall": 0.9641,
+      "f1": 0.9783,
+      "confusion_matrix": [
+        [
+          171,
+          20
+        ],
+        [
+          104,
+          2789
+        ]
+      ]
+    },
+    {
+      "name": "Random Forest",
+      "accuracy": 0.9689,
+      "precision": 0.9957,
+      "recall": 0.971,
+      "f1": 0.9832,
+      "confusion_matrix": [
+        [
+          179,
+          12
+        ],
+        [
+          84,
+          2809
+        ]
+      ]
+    },
+    {
+      "name": "Gradient Boosting",
+      "accuracy": 0.9695,
+      "precision": 0.9957,
+      "recall": 0.9717,
+      "f1": 0.9836,
+      "confusion_matrix": [
+        [
+          179,
+          12
+        ],
+        [
+          82,
+          2811
+        ]
+      ]
+    },
+    {
+      "name": "Stacking Ensemble",
+      "accuracy": 0.965,
+      "precision": 0.9674,
+      "recall": 0.9962,
+      "f1": 0.9816,
+      "confusion_matrix": [
+        [
+          94,
+          97
+        ],
+        [
+          11,
+          2882
+        ]
+      ]
+    }
+  ],
+  "reg_results": [
+    {
+      "name": "Ridge Regression",
+      "mae": 62835.7,
+      "rmse": 107199.41,
+      "r2": 0.7871
+    },
+    {
+      "name": "Random Forest Reg.",
+      "mae": 26499.36,
+      "rmse": 77005.88,
+      "r2": 0.8901
+    },
+    {
+      "name": "Gradient Boosting Reg.",
+      "mae": 26668.33,
+      "rmse": 78713.3,
+      "r2": 0.8852
+    }
+  ],
+  "feature_importance": {
+    "claim_ratio": 0.3616206982151154,
+    "incident_severity_Total Loss": 0.33793951380265386,
+    "incident_severity_Minor": 0.08060899479574545,
+    "claim_amount": 0.0802195721853035,
+    "past_claims": 0.03141221601036695,
+    "age": 0.02016024044372414,
+    "sum_insured": 0.016914479989611333,
+    "policy_age_ratio": 0.013176306979286352,
+    "insured_per_premium": 0.012822366428740186,
+    "policy_tenure": 0.0101781957755457,
+    "premium_amount": 0.008901414685088652,
+    "premium_per_year": 0.008654454498236052,
+    "incident_month": 0.0052140728240857035,
+    "high_risk_flag": 0.0036679132490740995,
+    "policy_type_Health": 0.0013446095763667558,
+    "gender_Male": 0.0012267844864008424,
+    "policy_type_Life": 0.0011539406372767264,
+    "incident_type_Medical": 0.0011509146857655729,
+    "incident_type_Theft": 0.0011233523408644525,
+    "policy_type_Property": 0.0010060896212748395,
+    "incident_type_Fire": 0.0009523798646054013,
+    "gender_Other": 0.0005514889048681837
+  },
+  "confusion_matrix": [],
+  "best_clf_metrics": {
+    "name": "Stacking Ensemble",
+    "accuracy": 0.965,
+    "precision": 0.9674,
+    "recall": 0.9962,
+    "f1": 0.9816,
+    "confusion_matrix": [
+      [
+        94,
+        97
+      ],
+      [
+        11,
+        2882
+      ]
+    ]
+  },
+  "best_reg_metrics": {
+    "name": "Gradient Boosting Reg.",
+    "mae": 26668.33,
+    "rmse": 78713.3,
+    "r2": 0.8852
+  }
+}

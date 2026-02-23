@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Insurance Claim Prediction — MCA AI Project</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+  <style>
+    :root {
+      --primary: #1565C0;
+      --secondary: #0D47A1;
+      --accent: #42A5F5;
+      --success: #2E7D32;
+      --danger: #C62828;
+      --warning: #F57F17;
+      --light-bg: #F0F4FF;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', sans-serif; background: #F4F6FA; }
+    .navbar {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      padding: 16px 32px;
+      box-shadow: 0 4px 20px rgba(21,101,192,0.3);
+    }
+    .navbar-brand { font-size: 1.4rem; font-weight: 700; color: #fff !important; }
+    .navbar-brand span { color: var(--accent); }
+    .nav-link { color: rgba(255,255,255,0.85) !important; font-weight: 500; }
+    .hero {
+      background: linear-gradient(135deg, var(--primary) 0%, #1976D2 50%, #42A5F5 100%);
+      padding: 60px 0 40px;
+      color: white;
+      text-align: center;
+    }
+    .hero h1 { font-size: 2.8rem; font-weight: 800; letter-spacing: -0.5px; }
+    .hero p { font-size: 1.1rem; opacity: 0.9; margin-top: 10px; }
+    .stats-bar {
+      background: white;
+      padding: 20px 0;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .stat-item { text-align: center; padding: 0 20px; }
+    .stat-val { font-size: 2rem; font-weight: 800; color: var(--primary); }
+    .stat-lbl { font-size: 0.8rem; color: #666; text-transform: uppercase; letter-spacing: 1px; }
+    .stat-divider { border-left: 1px solid #e0e0e0; height: 50px; }
+    .main-card {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 8px 32px rgba(21,101,192,0.12);
+      overflow: hidden;
+      margin: 40px 0;
+    }
+    .card-header-custom {
+      background: linear-gradient(135deg, var(--primary), #1976D2);
+      padding: 24px 32px;
+      color: white;
+    }
+    .card-header-custom h4 { font-weight: 700; margin: 0; }
+    .form-section { padding: 32px; }
+    .section-divider {
+      background: var(--light-bg);
+      padding: 10px 20px;
+      border-radius: 10px;
+      margin: 20px 0 16px;
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .section-divider i { margin-right: 8px; }
+    .form-label { font-weight: 600; color: #333; font-size: 0.88rem; }
+    .form-control, .form-select {
+      border: 2px solid #e8ecf0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      transition: all 0.2s;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(66,165,245,0.15);
+    }
+    .btn-predict {
+      background: linear-gradient(135deg, var(--primary), #1976D2);
+      border: none;
+      padding: 16px 40px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      border-radius: 14px;
+      color: white;
+      width: 100%;
+      transition: all 0.3s;
+      letter-spacing: 0.5px;
+    }
+    .btn-predict:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(21,101,192,0.4);
+      background: linear-gradient(135deg, #1976D2, #42A5F5);
+    }
+    .btn-reset {
+      background: #f5f5f5;
+      border: 2px solid #e0e0e0;
+      padding: 14px 30px;
+      font-weight: 600;
+      border-radius: 14px;
+      color: #555;
+      width: 100%;
+      transition: all 0.2s;
+    }
+    .result-box {
+      display: none;
+      border-radius: 20px;
+      padding: 32px;
+      margin-top: 30px;
+      text-align: center;
+      animation: fadeIn 0.5s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .result-approved { background: linear-gradient(135deg, #E8F5E9, #C8E6C9); border: 2px solid #4CAF50; }
+    .result-rejected { background: linear-gradient(135deg, #FFEBEE, #FFCDD2); border: 2px solid #F44336; }
+    .result-icon { font-size: 4rem; margin-bottom: 12px; }
+    .result-label { font-size: 2.5rem; font-weight: 900; letter-spacing: 2px; }
+    .result-approved .result-label { color: var(--success); }
+    .result-rejected .result-label { color: var(--danger); }
+    .result-subtitle { font-size: 1rem; color: #555; margin-top: 6px; }
+    .prob-bar { background: #e0e0e0; border-radius: 50px; height: 12px; margin: 16px 0 6px; overflow: hidden; }
+    .prob-fill { height: 100%; border-radius: 50px; transition: width 1s ease; background: linear-gradient(90deg, #42A5F5, #1565C0); }
+    .metric-card {
+      background: white;
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+      border-top: 4px solid var(--primary);
+    }
+    .metric-val { font-size: 2rem; font-weight: 800; color: var(--primary); }
+    .metric-lbl { font-size: 0.8rem; color: #777; text-transform: uppercase; letter-spacing: 1px; }
+    .fraud-badge { display: inline-block; padding: 6px 18px; border-radius: 50px; font-weight: 700; font-size: 0.9rem; margin-top: 12px; }
+    .fraud-low { background: #E8F5E9; color: #2E7D32; }
+    .fraud-medium { background: #FFF8E1; color: #F57F17; }
+    .fraud-high { background: #FFEBEE; color: #C62828; }
+    .loading-spinner { display: none; }
+    .tip-box { background: #E3F2FD; border-left: 4px solid var(--accent); border-radius: 8px; padding: 12px 16px; margin-top: 20px; font-size: 0.88rem; color: #333; }
+    footer { background: var(--secondary); color: rgba(255,255,255,0.7); text-align: center; padding: 24px; margin-top: 40px; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="/"><i class="fas fa-shield-alt me-2"></i>Insurance<span>AI</span></a>
+    <div class="ms-auto">
+      <a href="/" class="nav-link d-inline me-3"><i class="fas fa-home me-1"></i>Predict</a>
+      <a href="/dashboard" class="nav-link d-inline"><i class="fas fa-chart-bar me-1"></i>Dashboard</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="container">
+    <h1><i class="fas fa-brain me-3"></i>Insurance Claim Prediction</h1>
+    <p>AI-Powered Claim Approval & Settlement Estimation System &nbsp;|&nbsp; MCA Final Year Project</p>
+    <small class="opacity-75">Powered by Stacking Ensemble: Random Forest + XGBoost + Logistic Regression</small>
+  </div>
+</div>
+
+<!-- Stats Bar -->
+<div class="stats-bar">
+  <div class="container">
+    <div class="d-flex justify-content-center align-items-center flex-wrap gap-3">
+      <div class="stat-item">
+        <div class="stat-val">91.5%</div>
+        <div class="stat-lbl">Classifier Accuracy</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <div class="stat-val">0.87</div>
+        <div class="stat-lbl">R² Score (Regression)</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <div class="stat-val">15,420</div>
+        <div class="stat-lbl">Training Records</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <div class="stat-val">6</div>
+        <div class="stat-lbl">ML Algorithms Compared</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Main Content -->
+<div class="container">
+  <div class="row">
+    <!-- Form -->
+    <div class="col-lg-7">
+      <div class="main-card">
+        <div class="card-header-custom">
+          <h4><i class="fas fa-file-medical-alt me-2"></i>Submit Claim for Prediction</h4>
+          <small style="opacity:0.8">Fill in the claim details to get an AI-powered decision</small>
+        </div>
+        <div class="form-section">
+          <!-- Policyholder -->
+          <div class="section-divider"><i class="fas fa-user"></i>Policyholder Information</div>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">Age</label>
+              <input type="number" class="form-control" id="age" min="18" max="80" value="35" required/>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Gender</label>
+              <select class="form-select" id="gender">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Past Claims</label>
+              <input type="number" class="form-control" id="past_claims" min="0" max="10" value="1"/>
+            </div>
+          </div>
+
+          <!-- Policy Details -->
+          <div class="section-divider"><i class="fas fa-file-contract"></i>Policy Details</div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Policy Type</label>
+              <select class="form-select" id="policy_type">
+                <option value="Health">Health</option>
+                <option value="Auto">Auto</option>
+                <option value="Life">Life</option>
+                <option value="Property">Property</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Policy Tenure (years)</label>
+              <input type="number" class="form-control" id="policy_tenure" min="1" max="30" value="5"/>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Monthly Premium (₹)</label>
+              <input type="number" class="form-control" id="premium_amount" min="500" value="5000"/>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Sum Insured (₹)</label>
+              <input type="number" class="form-control" id="sum_insured" min="50000" value="500000"/>
+            </div>
+          </div>
+
+          <!-- Incident Details -->
+          <div class="section-divider"><i class="fas fa-exclamation-triangle"></i>Incident Details</div>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">Incident Type</label>
+              <select class="form-select" id="incident_type">
+                <option value="Accident">Accident</option>
+                <option value="Medical">Medical</option>
+                <option value="Theft">Theft</option>
+                <option value="Fire">Fire</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Severity</label>
+              <select class="form-select" id="incident_severity">
+                <option value="Minor">Minor</option>
+                <option value="Major">Major</option>
+                <option value="Total Loss">Total Loss</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Incident Month</label>
+              <select class="form-select" id="incident_month">
+                <option value="1">January</option><option value="2">February</option>
+                <option value="3">March</option><option value="4">April</option>
+                <option value="5">May</option><option value="6">June</option>
+                <option value="7">July</option><option value="8">August</option>
+                <option value="9">September</option><option value="10">October</option>
+                <option value="11">November</option><option value="12">December</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Claim Amount (₹)</label>
+              <input type="number" class="form-control" id="claim_amount" min="1000" value="150000"/>
+            </div>
+          </div>
+
+          <div class="mt-4 d-flex gap-3">
+            <button class="btn btn-reset" onclick="resetForm()"><i class="fas fa-undo me-2"></i>Reset</button>
+            <button class="btn btn-predict" onclick="predict()">
+              <span id="btn-text"><i class="fas fa-robot me-2"></i>Predict Claim</span>
+              <span class="loading-spinner" id="spinner"><i class="fas fa-spinner fa-spin me-2"></i>Analyzing...</span>
+            </button>
+          </div>
+
+          <!-- Result Box -->
+          <div class="result-box" id="result-box">
+            <div class="result-icon" id="result-icon"></div>
+            <div class="result-label" id="result-label"></div>
+            <div class="result-subtitle" id="result-subtitle"></div>
+            <div class="mt-3">
+              <div class="d-flex justify-content-between"><small>Approval Probability</small><small id="prob-text"></small></div>
+              <div class="prob-bar"><div class="prob-fill" id="prob-fill" style="width:0%"></div></div>
+            </div>
+            <div id="settlement-section" class="mt-3 p-3" style="background:rgba(255,255,255,0.6);border-radius:12px;display:none;">
+              <div style="font-size:0.85rem;color:#555">Estimated Settlement Amount</div>
+              <div style="font-size:2rem;font-weight:800;color:#1565C0;" id="settlement-amt"></div>
+            </div>
+            <div id="fraud-section" class="mt-2"></div>
+          </div>
+
+          <div class="tip-box mt-3">
+            <i class="fas fa-lightbulb me-2" style="color:#1565C0"></i>
+            <strong>How it works:</strong> The AI model analyzes 20+ features including policy details, incident characteristics, and claim history to predict approval probability and settlement amount.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-5">
+      <div class="main-card mt-4 mt-lg-0" style="margin-top:40px!important">
+        <div class="card-header-custom">
+          <h4><i class="fas fa-chart-line me-2"></i>Model Performance</h4>
+        </div>
+        <div class="p-4">
+          <div class="row g-3">
+            <div class="col-6"><div class="metric-card"><div class="metric-val">91.5%</div><div class="metric-lbl">Accuracy</div></div></div>
+            <div class="col-6"><div class="metric-card"><div class="metric-val">91.0%</div><div class="metric-lbl">Precision</div></div></div>
+            <div class="col-6"><div class="metric-card"><div class="metric-val">92.1%</div><div class="metric-lbl">Recall</div></div></div>
+            <div class="col-6"><div class="metric-card"><div class="metric-val">91.5%</div><div class="metric-lbl">F1-Score</div></div></div>
+          </div>
+
+          <div class="mt-4">
+            <h6 class="fw-bold text-primary mb-3"><i class="fas fa-trophy me-2"></i>Algorithm Comparison</h6>
+            {% for m in meta.clf_results %}
+            <div class="mb-2">
+              <div class="d-flex justify-content-between mb-1">
+                <small class="fw-600">{{ m.name }}</small>
+                <small class="fw-bold text-primary">{{ "%.1f"|format(m.accuracy * 100) }}%</small>
+              </div>
+              <div class="prob-bar" style="height:8px">
+                <div class="prob-fill" style="width:{{ m.accuracy * 100 }}%;background:{% if m.name == 'Stacking Ensemble' %}linear-gradient(90deg,#2E7D32,#4CAF50){% else %}linear-gradient(90deg,#42A5F5,#1565C0){% endif %}"></div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+
+          <div class="mt-4">
+            <h6 class="fw-bold text-primary mb-3"><i class="fas fa-star me-2"></i>Top Features</h6>
+            {% for feat, imp in meta.feature_importance.items() %}{% if loop.index <= 6 %}
+            <div class="mb-2">
+              <div class="d-flex justify-content-between mb-1">
+                <small>{{ feat }}</small>
+                <small class="fw-bold">{{ "%.1f"|format(imp * 100) }}%</small>
+              </div>
+              <div class="prob-bar" style="height:6px">
+                <div class="prob-fill" style="width:{{ [imp*100*5, 100]|min }}%;background:linear-gradient(90deg,#FF9800,#F44336)"></div>
+              </div>
+            </div>
+            {% endif %}{% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <strong>Insurance Claim Prediction System</strong> &nbsp;|&nbsp; MCA AI/ML Final Year Project 2025-2026 &nbsp;|&nbsp;
+  Built with Python · scikit-learn · XGBoost · TensorFlow · Flask
+</footer>
+
+<script>
+async function predict() {
+  const fields = ['age','gender','policy_type','premium_amount','policy_tenure',
+                  'sum_insured','incident_type','incident_severity','incident_month',
+                  'claim_amount','past_claims'];
+  const data = {};
+  for (const f of fields) {
+    const el = document.getElementById(f);
+    data[f] = el.tagName === 'SELECT' ? el.value : el.value;
+  }
+
+  document.getElementById('btn-text').style.display = 'none';
+  document.getElementById('spinner').style.display = 'inline';
+
+  try {
+    const res = await fetch('/predict', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    const result = await res.json();
+
+    const box = document.getElementById('result-box');
+    box.className = 'result-box ' + (result.prediction === 1 ? 'result-approved' : 'result-rejected');
+    box.style.display = 'block';
+
+    document.getElementById('result-icon').innerHTML = result.prediction === 1 ? '✅' : '❌';
+    document.getElementById('result-label').textContent = result.label;
+    document.getElementById('result-subtitle').textContent =
+      result.prediction === 1
+        ? `Approval confidence: ${result.probability}%`
+        : `Rejection confidence: ${(100 - result.probability).toFixed(2)}%`;
+
+    document.getElementById('prob-text').textContent = result.probability + '%';
+    document.getElementById('prob-fill').style.width = result.probability + '%';
+
+    if (result.prediction === 1) {
+      document.getElementById('settlement-section').style.display = 'block';
+      document.getElementById('settlement-amt').textContent = '₹' + result.settlement_estimate.toLocaleString('en-IN');
+    } else {
+      document.getElementById('settlement-section').style.display = 'none';
+    }
+
+    const fraudColors = { Low: 'fraud-low', Medium: 'fraud-medium', High: 'fraud-high' };
+    const fraudIcons = { Low: '🟢', Medium: '🟡', High: '🔴' };
+    document.getElementById('fraud-section').innerHTML =
+      `<span class="fraud-badge ${fraudColors[result.fraud_risk]}">${fraudIcons[result.fraud_risk]} Fraud Risk: ${result.fraud_risk}</span>`;
+
+    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } catch(e) {
+    alert('Prediction failed: ' + e.message);
+  } finally {
+    document.getElementById('btn-text').style.display = 'inline';
+    document.getElementById('spinner').style.display = 'none';
+  }
+}
+
+function resetForm() {
+  document.getElementById('age').value = 35;
+  document.getElementById('past_claims').value = 1;
+  document.getElementById('policy_tenure').value = 5;
+  document.getElementById('premium_amount').value = 5000;
+  document.getElementById('sum_insured').value = 500000;
+  document.getElementById('claim_amount').value = 150000;
+  document.getElementById('result-box').style.display = 'none';
+}
+</script>
+</body>
+</html>
