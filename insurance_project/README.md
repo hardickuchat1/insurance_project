@@ -128,6 +128,3 @@ sum_insured, incident_type, incident_severity, incident_month, claim_amount, pas
 - **Bootstrap 5** — Frontend UI
 
 ---
-
-## 👥 MCA Final Year Project — 2025-2026
-**Department of Computer Science & Applications**
